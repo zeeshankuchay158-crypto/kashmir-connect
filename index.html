@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102c28">
+<meta name="description" content="Discover local businesses and services across Kashmir.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Kashmir Connect</title>
+<style>
+:root {
+  --green:#102c28; --gold:#d6ad64;
+  --cream:#f7f5ef; --white:#fff; --muted:#777;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; background:var(--cream); color:#202b27;
+  font-family:Arial,sans-serif;
+}
+header {
+  background:var(--green); color:white;
+  padding:24px 6%; border-bottom:3px solid var(--gold);
+}
+nav {
+  display:flex; justify-content:space-between;
+  align-items:center; gap:12px; flex-wrap:wrap;
+}
+.logo {font-size:23px;font-weight:bold}
+.logo span {color:var(--gold)}
+nav button {
+  background:var(--gold);color:#172a24;
+  border:0;padding:11px 16px;border-radius:9px;
+  font-weight:bold;cursor:pointer;
+}
+.hero {padding:38px 6% 30px;max-width:850px}
+.hero h1 {font-size:clamp(32px,6vw,52px);margin:0 0 12px}
+.hero p {line-height:1.6;color:#dce5df}
+main {max-width:1050px;margin:auto;padding:22px 5% 60px}
+.search {
+  display:flex;gap:9px;margin:0 0 20px;
+}
+input,select,textarea {
+  width:100%;padding:13px;border:1px solid #ddd;
+  border-radius:9px;font:inherit;background:white;
+}
+.search input {flex:1}
+.filters {display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.chip {
+  border:1px solid #d5d8d2;background:white;
+  border-radius:30px;padding:9px 14px;cursor:pointer;
+}
+.chip.active {background:var(--green);color:white}
+.section-title {margin:28px 0 14px}
+.grid {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));
+  gap:15px;
+}
+.card {
+  background:white;padding:18px;border-radius:14px;
+  border:1px solid #e9e6de;box-shadow:0 3px 12px #00000008;
+}
+.card h3 {margin:8px 0}
+.tag {
+  display:inline-block;background:#edf3eb;color:#28553e;
+  border-radius:20px;padding:5px 9px;font-size:12px;
+}
+.card p {color:#666;line-height:1.5;font-size:14px}
+.btn {
+  display:inline-block;background:var(--green);color:white;
+  padding:11px 15px;border:0;border-radius:8px;
+  text-decoration:none;cursor:pointer;font-weight:bold;
+}
+.gold {background:var(--gold);color:#1c2c25}
+.empty {
+  background:white;padding:28px;border-radius:12px;
+  text-align:center;color:#666;grid-column:1/-1;
+}
+.panel {
+  display:none;background:white;padding:22px;
+  border-radius:14px;margin:28px 0;
+  border:1px solid #e5e1d7;
+}
+.panel.show {display:block}
+.form-grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full {grid-column:1/-1}
+label {display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+footer {
+  background:var(--green);color:#dce5df;
+  text-align:center;padding:26px;font-size:13px;
+}
+.small {font-size:12px;color:#777;line-height:1.5}
+@media(max-width:550px) {
+ .form-grid {grid-template-columns:1fr}
+ .full {grid-column:auto}
+ .search {flex-direction:column}
+}
+</style>
+</head>
+<body>
+<header>
+<nav>
+ <div class="logo">KASHMIR <span>CONNECT</span></div>
+ <button onclick="toggleForm()">+ Add Business</button>
+</nav>
+<section class="hero">
+ <h1>Discover Kashmir.<br>Connect Locally.</h1>
+ <p>Find local businesses, services, shops and experiences.
+ Support the people and businesses that make Kashmir special.</p>
+ <button class="btn gold" onclick="document.getElementById('directory').scrollIntoView({behavior:'smooth'})">
+ Explore businesses ↓
+ </button>
+</section>
+</header>
+
+<main>
+<section id="directory">
+<h2 class="section-title">Find what you need</h2>
+<div class="search">
+ <input id="search" placeholder="Search businesses, services or areas..." oninput="render()">
+ <button class="btn" onclick="render()">Search</button>
+</div>
+<div class="filters" id="filters"></div>
+<h2 class="section-title">Local businesses</h2>
+<div class="grid" id="listings"></div>
+</section>
+
+<section class="panel" id="addPanel">
+<h2>List your business</h2>
+<p class="small">Enter accurate public business information.
+Your listing will be saved on this device in this first prototype.</p>
+<form id="businessForm">
+<div class="form-grid">
+ <div>
+  <label>Business name *</label>
+  <input name="name" required maxlength="70" placeholder="Business name">
+ </div>
+ <div>
+  <label>Category *</label>
+  <select name="category" required>
+   <option value="">Choose category</option>
+   <option>Food & Restaurants</option>
+   <option>Hotels & Tourism</option>
+   <option>Shopping</option>
+   <option>Home Services</option>
+   <option>Transport</option>
+   <option>Education</option>
+   <option>Health & Wellness</option>
+   <option>Other</option>
+  </select>
+ </div>
+ <div>
+  <label>Area / City *</label>
+  <input name="area" required placeholder="e.g. Srinagar">
+ </div>
+ <div>
+  <label>WhatsApp number *</label>
+  <input name="phone" required inputmode="tel"
+   placeholder="Country code + number, digits only">
+ </div>
+ <div class="full">
+  <label>Description *</label>
+  <textarea name="description" required maxlength="300"
+   placeholder="Describe your products or services"></textarea>
+ </div>
+ <div class="full">
+  <button class="btn" type="submit">Publish listing</button>
+  <button class="btn gold" type="button" onclick="toggleForm()">Cancel</button>
+ </div>
+</div>
+</form>
+</section>
+
+<section class="panel" id="how">
+<h2>How Kashmir Connect works</h2>
+<p>Discover a business, contact its owner and arrange your booking directly.</p>
+</section>
+</main>
+
+<footer>
+<strong>Kashmir Connect</strong>
+<p>Discover Local. Connect Directly. Grow Together.</p>
+<p>Independent local business directory. Verify providers before making payments.</p>
+</footer>
+
+<script>
+const categories = [
+ "All","Food & Restaurants","Hotels & Tourism","Shopping",
+ "Home Services","Transport","Education","Health & Wellness","Other"
+];
+
+const key = "kashmir-connect-listings-v1";
+let selected = "All";
+
+function getListings() {
+ try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+ catch { return []; }
+}
+function saveListings(items) {
+ localStorage.setItem(key,JSON.stringify(items));
+}
+function escapeHTML(value) {
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function renderFilters() {
+ document.getElementById("filters").innerHTML=categories.map(c=>
+ `<button class="chip ${selected===c?'active':''}"
+ onclick="chooseCategory('${c.replace(/'/g,"\\'")}')">${escapeHTML(c)}</button>`
+ ).join("");
+}
+function chooseCategory(c) { selected=c;render(); }
+function render() {
+ renderFilters();
+ const q=document.getElementById("search").value.toLowerCase().trim();
+ const items=getListings().filter(x=>
+ (selected==="All" || x.category===selected) &&
+ [x.name,x.category,x.area,x.description].join(" ").toLowerCase().includes(q)
+ );
+ const target=document.getElementById("listings");
+ if(!items.length) {
+  target.innerHTML=`<div class="empty">
+  <h3>No businesses listed yet</h3>
+  <p>Be one of the first local businesses to join Kashmir Connect.</p>
+  <button class="btn" onclick="toggleForm()">Add a business</button>
+  </div>`;
+  return;
+ }
+ target.innerHTML=items.map(x=>`
+ <article class="card">
+  <span class="tag">${escapeHTML(x.category)}</span>
+  <h3>${escapeHTML(x.name)}</h3>
+  <p>📍 ${escapeHTML(x.area)}</p>
+  <p>${escapeHTML(x.description)}</p>
+  <a class="btn" target="_blank" rel="noopener"
+   href="https://wa.me/${encodeURIComponent(x.phone)}?text=${encodeURIComponent("Hello, I found your business on Kashmir Connect. I would like to enquire.")}">
+   Contact / Enquire
+  </a>
+ </article>`).join("");
+}
+function toggleForm() {
+ document.getElementById("addPanel").classList.toggle("show");
+ document.getElementById("addPanel").scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("businessForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const f=new FormData(e.target);
+ const phone=String(f.get("phone")).replace(/\D/g,"");
+ if(phone.length<8 || phone.length>15) {
+  alert("Enter a valid international phone number with country code.");
+  return;
+ }
+ const item={
+  id:Date.now(),
+  name:String(f.get("name")).trim(),
+  category:String(f.get("category")),
+  area:String(f.get("area")).trim(),
+  phone,
+  description:String(f.get("description")).trim()
+ };
+ if(!item.name || !item.area || !item.description) return;
+ const items=getListings();
+ items.unshift(item);
+ try {
+  saveListings(items);
+  e.target.reset();
+  document.getElementById("addPanel").classList.remove("show");
+  render();
+  alert("Business saved on this device!");
+ } catch {
+  alert("Could not save. Device storage may be full.");
+ }
+});
+render();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+ });
+}
+</script>
+</body>
+</html>
